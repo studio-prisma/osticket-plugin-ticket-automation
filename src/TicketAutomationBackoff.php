@@ -28,6 +28,7 @@ final class TicketAutomationBackoff
         foreach (array('status_id', 'duedate', 'est_duedate', 'updated', 'lastupdate') as $col) {
             $parts[] = (string) ($row[$col] ?? '');
         }
+        // nosemgrep: php.lang.security.weak-crypto.weak-crypto -- change fingerprint of a ticket row, not a security use
         return md5(implode('|', $parts));
     }
 

@@ -231,6 +231,7 @@ final class TicketAutomationRunner
     /** Logs a refused due-date rule once a day while its errors stay the same. */
     private static function refuseDueRule(array $rule, array $errors, ?string $stored, int $now): void
     {
+        // nosemgrep: php.lang.security.weak-crypto.weak-crypto -- fingerprint of the error messages, not a security use
         $fp = md5(implode(' ', $errors));
         $last = $stored !== null ? json_decode($stored, true) : null;
         if (is_array($last) && ($last['fp'] ?? '') === $fp && (int) ($last['until'] ?? 0) > $now) {
@@ -245,6 +246,7 @@ final class TicketAutomationRunner
     /** Store key of a rule's markers. Any change to the rule starts with no markers. */
     private static function markerKey(array $rule): string
     {
+        // nosemgrep: php.lang.security.weak-crypto.weak-crypto -- store key that changes with the rule, not a security use
         return 'rule.' . (int) $rule['id'] . '.' . substr(md5((string) json_encode($rule)), 0, 12);
     }
 
