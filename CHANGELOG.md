@@ -8,6 +8,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 - CI: all GitHub actions pinned to commit SHAs instead of tags; actionlint runs from the shared
   action in `github-config-security-workflow` with checksum check (security workflow v1.2.1).
+- Semgrep: hash calls that build identifiers, fingerprints and cache busters are marked as
+  non-security uses. No change in behaviour.
 
 ## [0.4.0] - 2026-11-23
 
