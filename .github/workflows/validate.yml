@@ -4,7 +4,9 @@ on:
   push:
     branches:
       - main
+  # Drafts do not run; checks start with ready_for_review.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     # Weekly, Monday 06:00 UTC: catches PHP release drift and base image changes.
     - cron: "0 6 * * 1"
@@ -16,6 +18,7 @@ permissions:
 jobs:
   lint:
     name: PHP Lint (${{ matrix.php }})
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -46,6 +49,7 @@ jobs:
 
   integration:
     name: Integration (osTicket 1.18.4)
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -66,6 +70,7 @@ jobs:
 
   actionlint:
     name: Workflow lint
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -101,6 +106,7 @@ jobs:
   # Zentraler Security-Scan: gitleaks, TruffleHog, Trivy, Semgrep (alle blockierend).
   # Semgrep blockiert neue Funde und jeden Fund eines Vollscans. Version: Commit des Release-Tags, siehe Kommentar.
   security:
+    if: ${{ github.event.pull_request.draft != true }}
     uses: studio-prisma/github-config-security-workflow/.github/workflows/security.yml@7066ce251f8ab46feca9e81763affbe39ca6367c # v1.5.1
     # security-events: write for the upload of full-scan results to code scanning.
     permissions:
@@ -118,10 +124,11 @@ jobs:
   # Single aggregating context for the branch ruleset: required-status-check
   # names are job names, and the lint matrix produces one per PHP version.
   gate:
-    name: Gate
+    # Other name on drafts: a skipped "Gate" must not count as passed.
+    name: ${{ github.event.pull_request.draft && 'Gate (draft)' || 'Gate' }}
     runs-on: ubuntu-latest
     needs: [lint, integration, security, actionlint]
-    if: always()
+    if: ${{ always() && github.event.pull_request.draft != true }}
     steps:
       - name: Fail unless every job succeeded
         if: >-
